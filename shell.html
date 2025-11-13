@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Shell Simulation</title>
+    <style>
+        body { background-color: #1a1a1a; color: #f0f0f0; font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 16px; }
+        .terminal { width: 80%; max-width: 800px; height: 500px; background-color: #0d0d0d; border: 2px solid #555; margin: 50px auto; padding: 10px; overflow-y: scroll; box-sizing: border-box; }
+        .output { white-space: pre-wrap; /* Preserves whitespace and newlines */ }
+        .prompt-line { display: flex; align-items: center; }
+        .prompt { color: #00ff41; margin-right: 8px; }
+        #input-line { background-color: transparent; border: none; color: #f0f0f0; font-family: inherit; font-size: inherit; flex-grow: 1; outline: none; }
+    </style>
+</head>
+<body>
+
+<div class="terminal" id="terminal">
+    <div class="output" id="output">Welcome to Web Shell v1.0!
+Type 'help' for a list of available commands.
+</div>
+    <div class="prompt-line">
+        <span class="prompt">guest@web></span>
+        <input type="text" id="input-line" autofocus>
+    </div>
+</div>
+
+<script>
+    const terminal = document.getElementById('terminal');
+    const output = document.getElementById('output');
+    const inputLine = document.getElementById('input-line');
+
+    const commands = {
+        help: `Available commands:
+  help      - Show this list of commands
+  clear     - Clear the terminal screen
+  date      - Display the current date and time
+  echo      - Display a line of text
+  whoami    - Print the current user
+  motd      - Display the message of the day`,
+
+        clear: () => {
+            output.innerHTML = '';
+            return '';
+        },
+
+        date: () => new Date().toString(),
+
+        echo: (args) => args.join(' '),
+
+        whoami: () => 'guest',
+        
+        motd: () => `“The computer was born to solve problems that did not exist before.” - Bill Gates`
+    };
+
+    inputLine.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const commandText = inputLine.value.trim();
+            if (commandText === '') return;
+
+            // Display the entered command
+            output.innerHTML += `\n<span class="prompt">guest@web></span> ${commandText}`;
+
+            const [command, ...args] = commandText.split(' ');
+            
+            if (commands[command]) {
+                const result = commands[command](args);
+                output.innerHTML += `\n${result}`;
+            } else {
+                output.innerHTML += `\n-bash: ${command}: command not found`;
+            }
+
+            inputLine.value = '';
+            // Scroll to the bottom
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+    });
+    
+    // Keep focus on the input line
+    terminal.addEventListener('click', () => {
+        inputLine.focus();
+    });
+
+</script>
+
+</body>
+</html>
